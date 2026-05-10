@@ -1,0 +1,81 @@
+b02
+
+Git-Spiel
+
+1.
+
+```text
+*   4411aca (HEAD -> master) Merge branch 'end'
+|\
+| * 6405bd9 (origin/end, end) ende
+| * 50275b0 tag 20
+| * ef5cd63 tag 10
+* | fc0b8f4 shopkeeper explain
+|/
+```
+
+Kein Konflikt, weil eine andere Datei geändert wurde als im Branch `end`.
+
+2.
+
+```text
+Auto-merging rucksack.md
+Merge made by the 'ort' strategy.
+```
+
+Dieselbe Datei wurde geändert, aber an einer anderen Stelle. Git konnte die Änderungen automatisch zusammenführen.
+
+3.
+
+Identische Änderung:
+
+```text
+Already up to date
+```
+
+Unterschiedliche Änderung:
+
+```text
+Auto-merging rucksack.md
+CONFLICT (content): Merge conflict in rucksack.md
+Automatic merge failed; fix conflicts and then commit the result.
+```
+
+Der Konflikt musste manuell gelöst werden.
+
+4.
+
+```bash
+git checkout end
+git rebase master
+```
+
+Nach dem Rebase:
+
+```text
+Fast-forward
+```
+
+Der Branch `end` wurde zuerst auf den aktuellen Stand von `master` gebracht. Dadurch konnte der Merge einfacher durchgeführt werden.
+
+Katzen-Cafe
+
+Repository geforkt und lokal geklont. Danach Gradle eingerichtet, JUnit eingebunden und mehrere Tests für `CatCafe` erstellt. Zusätzlich wurde Spotless eingebunden und eine GitHub Actions CI eingerichtet.
+
+Warum relevant?
+
+Die Tests prüfen wichtige Funktionen wie das Hinzufügen, Zählen und Finden von Katzen. Dadurch können Fehler nach Änderungen schneller erkannt werden.
+
+Warum unterschiedlich?
+
+Die Tests prüfen normale Fälle, Randfälle und fehlerhafte Eingaben. Dadurch wird getestet, ob das Programm auch bei ungewöhnlichen Situationen stabil bleibt.
+
+Probleme bei der CI
+
+Lokal lief zuerst alles problemlos.
+
+Probleme:
+`gradle-wrapper.jar` hat gefehlt, `spotlessCheck` war rot und es gab Probleme mit `google-java-format` und Java 25.
+
+Lösung:
+Fehlende Dateien hinzugefügt, `spotlessApply` ausgeführt und den Spotless-Job der CI mit Java 21 ausgeführt.
