@@ -1,1 +1,157 @@
+@startuml
 
+class Main
+
+class GameEngine {
+  - state : GameState
+  - observers : List<GamePanel>
+
+  + GameEngine(level : Level)
+  + state() : GameState
+  + setGamePanel(panel : GamePanel) : void
+  + update(d : Direction) : void
+  + tick() : void
+  - notifyObservers() : void
+  - notifyObserver(observer : GamePanel) : void
+}
+
+class GameState {
+  - level : Level
+  - snake : Snake
+  - pins : List<Pin>
+  - status : Status
+  - pendingDirection : Direction
+
+  + GameState(level, snake, pins, status, pendingDirection)
+  + level() : Level
+  + snake() : Snake
+  + pins() : List<Pin>
+  + status() : Status
+  + pendingDirection() : Direction
+  + tick() : GameState
+
+  - snakeOccupies(position : Position) : boolean
+  - pinAt(position : Position) : Pin
+  - activatePin(pin : Pin) : List<Pin>
+  - allPinsSet(pins : List<Pin>) : boolean
+  - samePosition(a : Position, b : Position) : boolean
+}
+
+class GamePanel {
+  - state : GameState
+  - renderer : GameRenderer
+  - gameEngine : GameEngine
+
+  + GamePanel(initialState : GameState, renderer : GameRenderer)
+  + update(newState : GameState) : void
+  + setGameEngine(engine : GameEngine) : void
+  - setupKeyBindings(direction : Direction, keyCodes : Iterable<Integer>) : void
+  + paintComponent(g : Graphics) : void
+}
+
+interface GameRenderer {
+  + render(g : Graphics2D, state : GameState, tileSize : int) : void
+}
+
+class Java2DRenderer {
+  + render(g : Graphics2D, state : GameState, tileSize : int) : void
+}
+
+class Level {
+  - width : int
+  - height : int
+  - cells : CellType[][]
+  - pins : List<Pin>
+  - snakeStart : Position
+
+  + width() : int
+  + height() : int
+  + pins() : List<Pin>
+  + snakeStart() : Position
+  + isInside(position : Position) : boolean
+  + cellAt(position : Position) : CellType
+}
+
+class LevelLoader {
+  + load(resource : String) : Level
+}
+
+class Snake {
+  - body : List<Position>
+
+  + body() : List<Position>
+  + head() : Position
+  + nextHead(direction : Direction) : Position
+  + grow(direction : Direction) : Snake
+}
+
+class Pin {
+  - position : Position
+  - state : State
+  - activationDirection : Direction
+
+  + position() : Position
+  + state() : State
+  + activationDirection() : Direction
+  + withState(state : State) : Pin
+}
+
+class Position {
+  - x : int
+  - y : int
+
+  + x() : int
+  + y() : int
+}
+
+enum Direction {
+  UP
+  DOWN
+  LEFT
+  RIGHT
+  NONE
+}
+
+enum CellType {
+  EMPTY
+  WALL
+}
+
+enum Status {
+  RUNNING
+  WON
+  LOST_SELF_COLLISION
+  LOST_OUT_OF_BOUNDS
+
+  + isRunning() : boolean
+}
+
+Main --> LevelLoader
+Main --> GameEngine
+Main --> GamePanel
+Main --> Java2DRenderer
+
+GamePanel --> GameEngine : sends Direction
+GamePanel --> GameState
+GamePanel --> GameRenderer
+
+Java2DRenderer ..|> GameRenderer
+
+GameEngine --> GameState
+GameEngine --> GamePanel : observes/notifies
+
+GameState --> Level
+GameState --> Snake
+GameState --> Pin
+GameState --> Direction
+GameState --> Status
+
+Level --> Pin
+Level --> Position
+Level --> CellType
+
+Snake --> Position
+Pin --> Position
+Pin --> Direction
+
+@enduml
